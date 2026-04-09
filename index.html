@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Intelligence | Premium UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #fcfcfd; 
+            color: #101828; 
+        }
+        .sidebar { 
+            background-color: #ffffff; 
+            border-right: 1px solid #eaecf0; 
+            height: 100vh; 
+            position: fixed; 
+            width: 280px; 
+            box-shadow: 4px 0 24px rgba(0,0,0,0.02);
+        }
+        .main-content { margin-left: 280px; padding: 40px; }
+        .card { 
+            background: white; 
+            border-radius: 16px; 
+            border: 1px solid #eaecf0; 
+            box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+            transition: all 0.3s ease;
+        }
+        .card:hover { 
+            box-shadow: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+        }
+        .kpi-title { font-size: 14px; font-weight: 600; color: #667085; }
+        .kpi-value { font-size: 28px; font-weight: 800; color: #101828; letter-spacing: -0.02em; }
+        
+        select { 
+            width: 100%; 
+            padding: 10px 14px; 
+            border: 1px solid #d0d5dd; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            margin-bottom: 20px; 
+            background: white;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+        }
+        .btn-update {
+            background-color: #7f56d9; /* Roxo moderno */
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .btn-update:hover { background-color: #6941c6; box-shadow: 0 0 0 4px #f4ebff; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar p-8">
+        <div class="mb-10">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-8 h-8 bg-[#7f56d9] rounded-lg flex items-center justify-center text-white font-bold">L</div>
+                <h2 class="text-xl font-extrabold tracking-tight">LogiTech</h2>
+            </div>
+            <p class="text-xs text-slate-400 font-medium uppercase tracking-widest">Analytics Dashboard</p>
+        </div>
+
+        <div class="space-y-6">
+            <div>
+                <label class="text-xs font-bold text-slate-500 mb-2 block uppercase">Localidade</label>
+                <select id="regionSlicer" onchange="syncModel()">
+                    <option value="all">Todas as Regiões</option>
+                    <option value="sul">Sudeste / SP</option>
+                    <option value="norte">Nordeste / PE</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-slate-500 mb-2 block uppercase">Período</label>
+                <select id="timeSlicer" onchange="syncModel()">
+                    <option value="2026">2026 Full Year</option>
+                    <option value="2025">2025 History</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold text-slate-500 mb-2 block uppercase">Loja / Hub</label>
+                <select id="storeSlicer" onchange="syncModel()">
+                    <option value="all">Todos os Hubs</option>
+                    <option value="cd01">Hub São Paulo</option>
+                    <option value="cd02">Hub Recife</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-12">
+            <button class="btn-update" onclick="syncModel()">Aplicar Filtros</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="mb-10 flex justify-between items-end">
+            <div>
+                <h1 class="text-3xl font-extrabold text-[#101828]">Monitoramento Supply Chain</h1>
+                <p class="text-slate-500 font-medium">Insights baseados em dados de transporte e entrega</p>
+            </div>
+            <div class="text-right">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Status da Rede</span>
+                <p class="text-emerald-500 font-bold flex items-center gap-1 justify-end">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> Operação Normal
+                </p>
+            </div>
+        </header>
+
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <div class="card p-6">
+                <p class="kpi-title mb-1">OTIF Global</p>
+                <h2 id="kpiOtif" class="kpi-value text-[#7f56d9]">94.2%</h2>
+                <p class="text-xs font-semibold text-emerald-600 mt-2">↑ 1.2% vs Meta</p>
+            </div>
+            <div class="card p-6">
+                <p class="kpi-title mb-1">Lead Time Médio</p>
+                <h2 id="kpiLeadTime" class="kpi-value">2.4 dias</h2>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full mt-4">
+                    <div class="bg-[#7f56d9] h-1.5 rounded-full" style="width: 75%"></div>
+                </div>
+            </div>
+            <div class="card p-6">
+                <p class="kpi-title mb-1">Custo de Frete</p>
+                <h2 id="kpiFreightCost" class="kpi-value">6.8%</h2>
+                <p class="text-xs font-semibold text-rose-500 mt-2">↑ 0.4% Alerta</p>
+            </div>
+            <div class="card p-6">
+                <p class="kpi-title mb-1">Volume Total</p>
+                <h2 id="kpiVolume" class="kpi-value">15.4k</h2>
+                <p class="text-xs text-slate-400 mt-2">Pedidos processados</p>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+            <div class="card p-8 lg:col-span-2">
+                <h3 class="text-lg font-bold text-slate-800 mb-6">Tendência de Performance (OTIF)</h3>
+                <div class="h-[320px]">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+            <div class="card p-8">
+                <h3 class="text-lg font-bold text-slate-800 mb-6">Eficiência por Status</h3>
+                <div class="h-[320px] flex items-center justify-center">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800">Ranking de Transportadoras</h3>
+                <button class="text-xs font-bold text-[#7f56d9]">Ver Detalhes</button>
+            </div>
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 font-semibold text-[11px] uppercase tracking-widest">
+                    <tr>
+                        <th class="p-4">Operador Logístico</th>
+                        <th class="p-4">Volume</th>
+                        <th class="p-4">Incidência Avarias</th>
+                        <th class="p-4">SLA Cumprido</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-slate-100">
+                    </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        // Configurações Globais
+        Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+        Chart.defaults.color = '#667085';
+
+        const dataModel = {
+            all: {
+                kpis: ["94.2%", "2.4 d", "6.8%", "15.4k"],
+                lineData: [92, 93, 91, 95, 94, 96],
+                statusData: [70, 20, 10],
+                table: [
+                    { name: 'Transp. Express', qty: '5.200', dmg: '0.2%', sla: '98%' },
+                    { name: 'LogGlobal Hub', qty: '4.800', dmg: '0.5%', sla: '95%' },
+                    { name: 'Rápido Brasil', qty: '3.120', dmg: '1.2%', sla: '89%' }
+                ]
+            },
+            sul: {
+                kpis: ["96.8%", "1.5 d", "5.1%", "8.2k"],
+                lineData: [95, 96, 95, 98, 97, 99],
+                statusData: [88, 8, 4],
+                table: [
+                    { name: 'Transp. Express', qty: '4.200', dmg: '0.1%', sla: '99%' },
+                    { name: 'LogGlobal Hub', qty: '4.000', dmg: '0.2%', sla: '98%' }
+                ]
+            },
+            norte: {
+                kpis: ["87.4%", "3.9 d", "8.9%", "7.2k"],
+                lineData: [84, 86, 85, 87, 86, 88],
+                statusData: [55, 25, 20],
+                table: [
+                    { name: 'Rápido Brasil', qty: '4.120', dmg: '2.4%', sla: '84%' },
+                    { name: 'LogGlobal Hub', qty: '3.080', dmg: '1.3%', sla: '90%' }
+                ]
+            }
+        };
+
+        let myLineChart, myStatusChart;
+
+        function init() {
+            const ctxLine = document.getElementById('lineChart').getContext('2d');
+            myLineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        data: dataModel.all.lineData,
+                        borderColor: '#7f56d9',
+                        borderWidth: 4,
+                        backgroundColor: (context) => {
+                            const gradient = context.chart.ctx.createLinearGradient(0, 0, 0, 400);
+                            gradient.addColorStop(0, 'rgba(127, 86, 217, 0.2)');
+                            gradient.addColorStop(1, 'rgba(127, 86, 217, 0)');
+                            return gradient;
+                        },
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: false }, scales: { x: { grid: { display: false } }, y: { grid: { borderDash: [5,5] } } } }
+            });
+
+            myStatusChart = new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Entregue', 'Em Rota', 'Atraso'],
+                    datasets: [{
+                        data: dataModel.all.statusData,
+                        backgroundColor: ['#12b76a', '#7f56d9', '#f04438'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '82%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } } }
+            });
+
+            syncModel();
+        }
+
+        function syncModel() {
+            const region = document.getElementById('regionSlicer').value;
+            const data = dataModel[region] || dataModel.all;
+
+            document.getElementById('kpiOtif').innerText = data.kpis[0];
+            document.getElementById('kpiLeadTime').innerText = data.kpis[1];
+            document.getElementById('kpiFreightCost').innerText = data.kpis[2];
+            document.getElementById('kpiVolume').innerText = data.kpis[3];
+
+            myLineChart.data.datasets[0].data = data.lineData;
+            myLineChart.update();
+
+            myStatusChart.data.datasets[0].data = data.statusData;
+            myStatusChart.update();
+
+            const tableHtml = data.table.map(row => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-800">${row.name}</td>
+                    <td class="p-4">${row.qty}</td>
+                    <td class="p-4 text-rose-500 font-medium">${row.dmg}</td>
+                    <td class="p-4 font-extrabold text-[#7f56d9]">${row.sla}</td>
+                </tr>
+            `).join('');
+            document.getElementById('tableBody').innerHTML = tableHtml;
+
+            document.body.style.opacity = '0.6';
+            setTimeout(() => { document.body.style.opacity = '1'; }, 200);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
