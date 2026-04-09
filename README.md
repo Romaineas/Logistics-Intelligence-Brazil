@@ -3,7 +3,7 @@
 
 Este dashboard de Logistics Intelligence foi projetado para oferecer uma visão clara e imediata da saúde da cadeia de suprimentos. Utilizando uma interface inspirada em ferramentas de BI líderes de mercado (como Power BI), ele permite o monitoramento de indicadores críticos de transporte e distribuição com uma estética SaaS Premium.
 
-# Acesse o Dashboard Live aqui: 
+# Acesse o Dashboard Live aqui: https://logistics-intelligence-brazil-7wq4.vercel.app/ 
 
 # O Problema de Negócio
 A logística moderna exige agilidade na detecção de gargalos. Um atraso em um centro de distribuição ou uma transportadora com baixa performance de entrega impacta diretamente o NPS do cliente final e o custo operacional.
